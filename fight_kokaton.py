@@ -4,7 +4,7 @@ import sys
 import time
 import pygame as pg
 
-
+NUM_OF_BOMBS = 5 #爆弾の数
 WIDTH = 1100  # ゲームウィンドウの幅
 HEIGHT = 650  # ゲームウィンドウの高さ
 os.chdir(os.path.dirname(os.path.abspath(__file__)))
@@ -55,6 +55,7 @@ class Bird:
         self.img = __class__.imgs[(+5, 0)]
         self.rct: pg.Rect = self.img.get_rect()
         self.rct.center = xy
+        self.happy_img = pg.transform.rotozoom(pg.image.load("fig/6.png"), 0, 0.9)
 
     def change_img(self, num: int, screen: pg.Surface):
         """
@@ -145,10 +146,12 @@ def main():
     screen = pg.display.set_mode((WIDTH, HEIGHT))    
     bg_img = pg.image.load("fig/pg_bg.jpg")
     bird = Bird((300, 200))
-    bomb = Bomb((255, 0, 0), 10)
+    # bomb = Bomb((255, 0, 0), 10)
+    bombs = [Bomb((255, 0, 0), 10) for _ in range(NUM_OF_BOMBS)]
     beam = None  # ゲーム初期化時にはビームは存在しない
     clock = pg.time.Clock()
     tmr = 0
+    happy_timer = 0
     while True:
         for event in pg.event.get():
             if event.type == pg.QUIT:
@@ -158,7 +161,7 @@ def main():
                 beam = Beam(bird)            
         screen.blit(bg_img, [0, 0])
 
-        if bomb is not None:
+        for bomb in bombs:
             if bird.rct.colliderect(bomb.rct):            
                 # ゲームオーバー時に，こうかとん画像を切り替え，1秒間表示させる
                 bird.change_img(8, screen)
@@ -166,18 +169,25 @@ def main():
                 time.sleep(1)
                 return
 
-        if beam is not None:
-            if bomb is not None:
+        for bomb in bombs:
+            if beam is not None:
                 if beam.rct.colliderect(bomb.rct):
                     beam = None
                     bomb = None
+                    bird.change_img(6, screen)
+                    happy_timer = 50
                     pg.display.update()
+
+        bombs = [bomb for bomb in bombs if bomb is not None]
 
         key_lst = pg.key.get_pressed()
         bird.update(key_lst, screen)
+        if happy_timer > 0:
+            screen.blit(bird.happy_img, bird.rct)
+            happy_timer -= 1
         if beam is not None:
             beam.update(screen)  
-        if bomb is not None:     
+        for bomb in bombs:     
             bomb.update(screen)
         pg.display.update()
         tmr += 1
