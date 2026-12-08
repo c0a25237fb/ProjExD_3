@@ -55,6 +55,7 @@ class Bird:
         self.img = __class__.imgs[(+5, 0)]
         self.rct: pg.Rect = self.img.get_rect()
         self.rct.center = xy
+        self.happy_img = pg.transform.rotozoom(pg.image.load("fig/6.png"), 0, 0.9)
 
     def change_img(self, num: int, screen: pg.Surface):
         """
@@ -149,6 +150,7 @@ def main():
     beam = None  # ゲーム初期化時にはビームは存在しない
     clock = pg.time.Clock()
     tmr = 0
+    happy_timer = 0
     while True:
         for event in pg.event.get():
             if event.type == pg.QUIT:
@@ -171,10 +173,15 @@ def main():
                 if beam.rct.colliderect(bomb.rct):
                     beam = None
                     bomb = None
+                    bird.change_img(6,screen)
+                    happy_timer = 50
                     pg.display.update()
 
         key_lst = pg.key.get_pressed()
         bird.update(key_lst, screen)
+        if happy_timer > 0:
+            screen.blit(bird.happy_img, bird.rct)
+            happy_timer -= 1
         if beam is not None:
             beam.update(screen)  
         if bomb is not None:     
