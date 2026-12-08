@@ -56,6 +56,7 @@ class Bird:
         self.rct: pg.Rect = self.img.get_rect()
         self.rct.center = xy
         self.happy_img = pg.transform.rotozoom(pg.image.load("fig/6.png"), 0, 0.9)
+        self.dire = (+5,0)
 
     def change_img(self, num: int, screen: pg.Surface):
         """
@@ -81,7 +82,8 @@ class Bird:
         if check_bound(self.rct) != (True, True):
             self.rct.move_ip(-sum_mv[0], -sum_mv[1])
         if not (sum_mv[0] == 0 and sum_mv[1] == 0):
-            self.img = __class__.imgs[tuple(sum_mv)]
+            self.dire = tuple(sum_mv)
+            self.img = __class__.imgs[self.dire]
         screen.blit(self.img, self.rct)
 
 
@@ -169,6 +171,7 @@ class Explosion:
         self.rct = self.imgs[0].get_rect()
         self.rct.center = xy
         self.life = 10
+        
     def update(self, screen: pg.Surface):
         self.life -= 1
         if self.life > 0:
