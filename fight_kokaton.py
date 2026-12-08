@@ -156,6 +156,25 @@ class Score:
         self.img = self.fonto.render(f"Score: {self.score}", True, self.color)
         screen.blit(self.img, self.rct)
 
+class Explosion:
+    """
+    爆発エフェクトに関するクラス
+    """
+    def __init__(self, xy: tuple[int, int]):
+        img = pg.image.load("fig/explosion.gif")
+        self.imgs = [
+            img,
+            pg.transform.flip(img, True, True)
+        ]
+        self.rct = self.imgs[0].get_rect()
+        self.rct.center = xy
+        self.life = 10
+    def update(self, screen: pg.Surface):
+        self.life -= 1
+        if self.life > 0:
+            img = self.imgs[self.life % 2]
+            screen.blit(img, self.rct)
+
 def main():
     pg.display.set_caption("たたかえ！こうかとん")
     screen = pg.display.set_mode((WIDTH, HEIGHT))    
@@ -165,6 +184,7 @@ def main():
     bombs = [Bomb((255, 0, 0), 10) for _ in range(NUM_OF_BOMBS)]
     beams = []  # ゲーム初期化時にはビームは存在しない
     score = Score()
+    explosions = []  # 爆発エフェクト
     clock = pg.time.Clock()
     tmr = 0
     happy_timer = 0
@@ -194,6 +214,7 @@ def main():
             for j,bomb in enumerate(bombs):
                 if beam is not None and bomb is not None:
                     if beam.rct.colliderect(bomb.rct):
+                        explosions.append(Explosion(bomb.rct.center))
                         beams[i] = None
                         bombs[j] = None
                         score.score += 1
@@ -204,6 +225,7 @@ def main():
 
         beams = [beam for beam in beams if beam is not None]  
         bombs = [bomb for bomb in bombs if bomb is not None]
+        explosions = [explosion for explosion in explosions if explosion.life > 0]
 
         key_lst = pg.key.get_pressed()
         bird.update(key_lst, screen)
@@ -215,6 +237,8 @@ def main():
         beams = [beam for beam in beams if check_bound(beam.rct) == (True, True)]
         for bomb in bombs:     
             bomb.update(screen)
+        for explosion in explosions:
+            explosion.update(screen)
         score.update(screen)
         pg.display.update()
         tmr += 1
