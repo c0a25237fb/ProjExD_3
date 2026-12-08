@@ -179,11 +179,7 @@ def main():
                 if beam.rct.colliderect(bomb.rct):
                     beam = None
                     bomb = None
-<<<<<<< HEAD
                     bird.change_img(6,screen)
-=======
-                    bird.change_img(6, screen)
->>>>>>> bomb
                     happy_timer = 50
                     pg.display.update()
 
